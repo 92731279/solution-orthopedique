@@ -5,7 +5,7 @@ Site e-commerce de **Solution Orthopédique** (matériels médicaux, accessoires
 **Technique :** Next.js 16 (React 19, Tailwind 4) · NestJS 11 · Prisma 7 · PostgreSQL.
 
 ## Fonctions
-- Catalogue (3 catégories), recherche instantanée **Ctrl + K**, filtres, favoris, alertes de retour en stock
+- Catalogue (25 catégories), recherche instantanée **Ctrl + K**, filtres, favoris, alertes de retour en stock
 - Panier, codes promo, commande avec livraison ou retrait en magasin, suivi de commande
 - Comptes clients (adresses, historique), **mot de passe oublié par e-mail**
 - Espace administrateur : produits, catégories, commandes, promos, annonces, statistiques, export CSV
