@@ -1,0 +1,307 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum StockStatus {
+  IN
+  LOW
+  ON_ORDER
+}
+
+enum OrderStatus {
+  PENDING
+  PREPARING
+  DELIVERED
+  CANCELLED
+}
+
+enum Fulfillment {
+  DELIVERY
+  PICKUP
+}
+
+model Category {
+  id          Int       @id @default(autoincrement())
+  slug        String    @unique
+  name        String
+  description String
+  image       String
+  sortOrder   Int       @default(0)
+  // Arbre de catégories (famille > catégorie > sous-catégorie), comme sur gimaitaly.com.
+  parentId    Int?
+  parent      Category? @relation("CategoryTree", fields: [parentId], references: [id])
+  children    Category[] @relation("CategoryTree")
+  products    Product[]
+  // Produits rangés ici en plus de leur catégorie principale (un code peut figurer dans plusieurs catégories GIMA)
+  extraProducts ProductCategory[]
+
+  @@index([parentId])
+}
+
+model Product {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  reference   String      @unique
+  name        String
+  brand       String
+  short       String
+  description String
+  // Tunisian dinar has 3 decimals (millimes).
+  price       Decimal     @db.Decimal(10, 3)
+  oldPrice    Decimal?    @db.Decimal(10, 3)
+  image       String
+  // Units available. `stock` is derived from it (see src/common/stock.ts).
+  quantity    Int         @default(0)
+  stock       StockStatus @default(IN)
+  rating      Decimal     @default(0) @db.Decimal(2, 1)
+  featured    Boolean     @default(false)
+  isActive    Boolean     @default(true)
+  sortOrder   Int         @default(0)
+  // [["Label", "Value"], ...]
+  specs       Json        @default("[]")
+  categoryId  Int
+  category    Category    @relation(fields: [categoryId], references: [id])
+  items       OrderItem[]
+  alerts      StockAlert[]
+  // ---- Données officielles du fabricant / distributeur (fiche GIMA)
+  supplierCode   String?  @unique // code GIMA à 5 chiffres
+  ean            String?
+  deviceClass    String?  // classe du dispositif médical : I, IIa, IIb, III
+  productType    String?  // ex. « Produit médical »
+  cnd            String?  // classification nationale des dispositifs
+  rdm            String?  // numéro au répertoire des dispositifs médicaux
+  paraf          String?
+  gmdn           String?
+  saleUnit       String?  // ex. « 1 pièce »
+  minOrder       String?  // ex. « boîte de 25 »
+  catalogPage    Int?     // page du catalogue papier
+  sourceUrl      String?  // fiche officielle en ligne
+  // Pas de prix public : le client demande un devis (le prix reste à 0 en base).
+  images         Json    @default("[]") // photos de la famille (celles du code principal)
+  priceOnRequest Boolean  @default(false)
+  variants       ProductVariant[]
+  documents      ProductDocument[]
+  extraCategories ProductCategory[]
+  competitorPrices CompetitorPrice[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([categoryId])
+  @@index([brand])
+  @@index([isActive, featured])
+}
+
+model Order {
+  id           String      @id @default(cuid())
+  number       String      @unique
+  status       OrderStatus @default(PENDING)
+  fulfillment  Fulfillment
+  customerName String
+  phone        String
+  email        String
+  address      String?
+  city         String?
+  postalCode   String?
+  subtotal     Decimal     @db.Decimal(10, 3)
+  deliveryFee  Decimal     @db.Decimal(10, 3)
+  // Remise du code promo appliqué (0 si aucun). Le code est conservé tel quel pour l'historique.
+  discount     Decimal     @default(0) @db.Decimal(10, 3)
+  promoCode    String?
+  // Renseigné seulement si le client était connecté à la commande (sinon commande « invité »).
+  customerId   String?
+  customer     Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  total        Decimal     @db.Decimal(10, 3)
+  items        OrderItem[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@index([customerId])
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  // Snapshot at purchase time so history survives catalogue edits.
+  name      String
+  unitPrice Decimal  @db.Decimal(10, 3)
+  quantity  Int
+  // Units actually taken out of stock for this line (0 for "sur commande" products).
+  deducted  Int      @default(0)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+enum PromoType {
+  PERCENT
+  FIXED
+}
+
+model PromoCode {
+  id          Int       @id @default(autoincrement())
+  code        String    @unique
+  type        PromoType
+  // PERCENT : 1–100. FIXED : montant en TND.
+  value       Decimal   @db.Decimal(10, 3)
+  minSubtotal Decimal   @default(0) @db.Decimal(10, 3)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  maxUses     Int?
+  usedCount   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+}
+
+enum AnnouncementKind {
+  BANNER
+  EVENT
+}
+
+model Announcement {
+  id        Int              @id @default(autoincrement())
+  kind      AnnouncementKind
+  title     String
+  text      String
+  linkUrl   String?
+  linkLabel String?
+  startsAt  DateTime?
+  endsAt    DateTime?
+  isActive  Boolean          @default(true)
+  createdAt DateTime         @default(now())
+
+  @@index([isActive, kind])
+}
+
+/// Demande « prévenez-moi quand ce produit revient en stock ».
+model StockAlert {
+  id        Int      @id @default(autoincrement())
+  email     String
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([email, productId])
+  @@index([productId])
+}
+
+model Customer {
+  id           String            @id @default(cuid())
+  email        String            @unique
+  phone        String            @unique
+  firstName    String
+  lastName     String
+  passwordHash String
+  addresses    CustomerAddress[]
+  orders       Order[]
+  resets       PasswordReset[]
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+}
+
+/// Lien « mot de passe oublié » : seul le hash SHA-256 du jeton est stocké, valable 1 h, usage unique.
+model PasswordReset {
+  id         Int       @id @default(autoincrement())
+  customerId String
+  customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([customerId])
+}
+
+model CustomerAddress {
+  id          Int      @id @default(autoincrement())
+  customerId  String
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  label       String
+  governorate String
+  city        String
+  address     String
+  postalCode  String
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([customerId])
+}
+
+// Une déclinaison = une ligne du tableau du catalogue (un code GIMA : taille, calibre, langue...).
+model ProductVariant {
+  id        Int     @id @default(autoincrement())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  group     String  @default("") // ex. « Bandelettes », « Lancettes »
+  code      String
+  label     String
+  minOrder  String?
+  image     String? // première photo de l'article
+  images    Json    @default("[]") // toutes les photos de cet article (et seulement les siennes)
+  // [["Calibre", "18G"], ...]
+  attrs     Json    @default("[]")
+  sortOrder Int     @default(0)
+
+  @@unique([productId, code])
+  @@index([productId])
+}
+
+// Zone « Download Area » : fiche produit, manuel, page catalogue, certificats, déclaration de conformité...
+model ProductDocument {
+  id        Int     @id @default(autoincrement())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  // DATASHEET | IMAGE | MANUAL | CATALOGUE | CERTIFICATE | CE | DECLARATION | ISO
+  kind      String
+  label     String
+  url       String
+  sortOrder Int     @default(0)
+
+  @@index([productId])
+}
+
+// Catégories supplémentaires d'un produit (la catégorie principale reste Product.categoryId)
+model ProductCategory {
+  productId  String
+  categoryId Int
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([productId, categoryId])
+  @@index([categoryId])
+}
+
+/// Comparateur de prix (prototype) : prix relevés chez les concurrents + notre prix indicatif. isDemo = données fictives.
+model CompetitorPrice {
+  id                   Int      @id @default(autoincrement())
+  productId            String
+  product              Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  competitorName       String
+  competitorProductUrl String?
+  competitorPrice      Decimal  @db.Decimal(10, 3)
+  currency             String   @default("DT")
+  availability         String   @default("En stock")
+  isOwn                Boolean  @default(false)
+  isDemo               Boolean  @default(false)
+  lastCheckedAt        DateTime @default(now())
+
+  @@index([productId])
+}

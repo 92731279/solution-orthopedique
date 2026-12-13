@@ -1,0 +1,40 @@
+# Blueprint Render : crée l'API NestJS (offre gratuite).
+# La base PostgreSQL est hébergée chez Neon (voir docs/DEPLOIEMENT.md), pas chez Render.
+services:
+  - type: web
+    name: solution-orthopedique-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: .
+    # --include=dev : Prisma CLI et Nest CLI sont des devDependencies, nécessaires au build
+    buildCommand: npm ci --include=dev && npm run build -w apps/api
+    # Applique les migrations Prisma puis démarre l'API
+    startCommand: npm run db:deploy -w apps/api && npm run start -w apps/api
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATABASE_URL        # URL Neon (avec -pooler ou non, ?sslmode=require)
+        sync: false
+      - key: JWT_SECRET          # openssl rand -base64 48
+        sync: false
+      - key: INTERNAL_API_KEY    # openssl rand -base64 32 (même valeur sur Vercel)
+        sync: false
+      - key: WEB_ORIGIN          # https://<votre-site>.vercel.app
+        sync: false
+      - key: WEB_URL             # idem, utilisé dans les e-mails
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SMTP_USER           # optionnel : sans lui, les e-mails restent dans les logs
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: ORDER_NOTIFY_EMAIL
+        sync: false

@@ -1,0 +1,32 @@
+
+# Dependencies
+node_modules/
+
+# Build files
+dist/
+.next/
+coverage/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.local.example
+
+# Generated files
+apps/api/src/generated/
+*.tsbuildinfo
+
+# Uploads
+apps/api/uploads/
+
+# Source images
+img/
+
+# Temporary Excel files
+~$*.xlsx
+~$*.xls
+
+# Operating system
+.DS_Store
+Thumbs.db

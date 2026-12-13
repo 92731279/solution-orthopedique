@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6f4ec"/><stop offset="1" stop-color="#e3efe6"/></linearGradient>
+<linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#167045"/><stop offset="1" stop-color="#5fb67a"/></linearGradient></defs>
+<rect width="400" height="400" rx="32" fill="url(#g)"/><circle cx="200" cy="170" r="88" fill="url(#b)"/><path transform="translate(146 116) scale(4.5)" fill="#fff" d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>
+<text x="200" y="320" text-anchor="middle" font-family="system-ui,sans-serif" font-size="26" font-weight="700" fill="#167045">Stéthoscope</text></svg>

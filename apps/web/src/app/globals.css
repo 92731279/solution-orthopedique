@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+/* Le mode sombre se pilote par la classe .dark sur <html> (posée par ThemeToggle / le script du <head>). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --shadow-soft: 0 12px 40px -16px oklch(0.42 0.15 258 / 0.25);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+
+  --color-background: oklch(0.99 0.004 150);
+  --color-foreground: oklch(0.24 0.04 165);
+  --color-card: oklch(1 0 0);
+  --color-card-foreground: oklch(0.24 0.04 165);
+  --color-primary: oklch(0.46 0.11 158);
+  --color-primary-foreground: oklch(0.99 0 0);
+  --color-secondary: oklch(0.955 0.03 150);
+  --color-secondary-foreground: oklch(0.3 0.07 160);
+  --color-muted: oklch(0.965 0.01 150);
+  --color-muted-foreground: oklch(0.5 0.035 160);
+  --color-accent: oklch(0.62 0.14 150);
+  --color-accent-foreground: oklch(0.2 0.05 160);
+  --color-coral: oklch(0.57 0.21 27);
+  --color-coral-foreground: oklch(0.99 0 0);
+  --color-destructive: oklch(0.6 0.22 27);
+  --color-border: oklch(0.92 0.015 150);
+  --color-input: oklch(0.92 0.015 150);
+  --color-ring: oklch(0.6 0.12 155);
+}
+
+:root {
+  --radius: 1rem;
+  --gradient-hero: linear-gradient(135deg, oklch(0.97 0.035 150), oklch(0.99 0.005 150) 55%, oklch(0.96 0.03 135));
+  --gradient-brand: linear-gradient(120deg, oklch(0.4 0.1 160), oklch(0.6 0.14 150));
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  body { background-color: var(--color-background); color: var(--color-foreground); transition: background-color .25s ease, color .25s ease; }
+}
+
+@utility bg-hero { background-image: var(--gradient-hero); }
+@utility bg-brand { background-image: var(--gradient-brand); }
+
+@keyframes cart-bump {
+  0% { transform: scale(1) rotate(0); }
+  30% { transform: scale(1.35) rotate(-12deg); }
+  60% { transform: scale(0.92) rotate(8deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+@keyframes pop {
+  0% { transform: scale(0.5); opacity: 0; }
+  70% { transform: scale(1.18); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes drive {
+  from { inset-inline-start: 0; }
+  to { inset-inline-start: calc(100% - 3.25rem); }
+}
+@keyframes bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes road { to { background-position-x: -32px; } }
+
+/* ---------- Mode sombre : on redéfinit les mêmes variables, tout le site suit ---------- */
+.dark {
+  color-scheme: dark;
+  --shadow-soft: 0 14px 44px -18px oklch(0 0 0 / 0.65);
+  --color-background: oklch(0.17 0.025 165);
+  --color-foreground: oklch(0.95 0.01 150);
+  --color-card: oklch(0.215 0.03 165);
+  --color-card-foreground: oklch(0.95 0.01 150);
+  --color-primary: oklch(0.74 0.14 155);
+  --color-primary-foreground: oklch(0.17 0.03 165);
+  --color-secondary: oklch(0.29 0.045 160);
+  --color-secondary-foreground: oklch(0.92 0.03 150);
+  --color-muted: oklch(0.255 0.028 165);
+  --color-muted-foreground: oklch(0.72 0.03 155);
+  --color-accent: oklch(0.76 0.13 150);
+  --color-accent-foreground: oklch(0.18 0.04 160);
+  --color-coral: oklch(0.68 0.19 27);
+  --color-coral-foreground: oklch(0.17 0.03 165);
+  --color-destructive: oklch(0.7 0.19 25);
+  --color-border: oklch(0.33 0.03 165);
+  --color-input: oklch(0.33 0.03 165);
+  --color-ring: oklch(0.68 0.12 155);
+  --gradient-hero: linear-gradient(135deg, oklch(0.23 0.05 160), oklch(0.17 0.025 165) 55%, oklch(0.2 0.04 150));
+  --gradient-brand: linear-gradient(120deg, oklch(0.7 0.13 155), oklch(0.78 0.13 135));
+}
+
+/* ---------- Arabe : police adaptée (la police du site n'a pas de glyphes arabes) ---------- */
+html[lang="ar"] { --font-sans: "Cairo", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif; }
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Accueil : flottement doux des pastilles et des formes d'arrière-plan */
+@keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
+@keyframes drift { 0%,100% { transform: translate(0,0) scale(1) } 50% { transform: translate(24px,-18px) scale(1.12) } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px) } to { opacity: 1; transform: none } }

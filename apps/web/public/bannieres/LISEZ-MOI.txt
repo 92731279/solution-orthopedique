@@ -1,0 +1,13 @@
+BANNIERES PAYSAGE (comme mytek.tn)
+
+Deposez ici des images paysage, taille conseillee 1600 x 500 px (jpg, png ou webp), par ex. une affiche
+"Tensiometres Omron", "Promo fauteuils roulants"... Elles defilent en plein ecran sur la page d'accueil,
+apres la slide de presentation et avant les selections de produits. Ordre = ordre alphabetique des noms (01-, 02-...).
+
+Lien au clic : par defaut /produits. Pour pointer ailleurs, ajoutez "__" puis le lien dans le nom
+(remplacez "/" par "--") :
+   01-omron__produits.jpg            -> /produits
+   02-promo__contact.jpg            -> /contact
+   03-x__produits--tensiometre.jpg -> /produits/tensiometre
+
+Aucun redemarrage du seed n'est necessaire : rechargez la page (reconstruisez .next en production).

@@ -1,0 +1,15 @@
+DOCUMENTS A TELECHARGER (CE, ISO, manuels...)
+
+1) Documents communs a tous les produits (certificats de l'entreprise) :
+   deposez-les dans  documents\communs\
+   Exemples de noms :  ISO-9001-13485.pdf   Certificat-CE.pdf   Declaration-de-conformite.pdf
+
+2) Documents d'un seul produit (ex. manuel du produit 24128) :
+   documents\24128\Manuel-24128.pdf     documents\24128\CE-24128.pdf
+
+Le type est reconnu grace au NOM du fichier :
+   iso / 9001 / 13485  -> ISO         ce / marquage -> CE        declaration / conformite -> Declaration
+   manuel / manual / notice -> Manuel catalogue -> Page du catalogue   certificat / certif -> Certificat
+
+Ensuite : npm run db:seed:catalogue -w apps/api   (puis recharger le site).
+Un produit garde ses propres documents ; les documents communs ne remplissent que les cases vides.
